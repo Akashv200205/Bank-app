@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Icon -->
+     <link rel="shortcut icon" href="Logo only.jpg" type="image/x-icon">
+     <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet" />
+    <title>Login</title>
+</head>
+<body class="bg-black">
+  <section class="mt-10 flex justify-center">
+    <div class="bg-white text-black p-6 rounded-2xl border border-gray-300 shadow-lg w-80">
+      <h1 class="text-2xl font-bold mb-2 text-center text-[#EB1165]">LOGIN</h1>
+            <h2 class=" text-center text-gray-400"> <span class="text-[#e04f87] font-bold">AXIS</span> Bank</h2>
+      <form>
+        <label class="block mb-1 text-[#AE275F]">Customer ID</label>
+        <input id="loginId" type="number" placeholder="Customer ID" class="w-full mb-3 p-2 rounded border border-black text-black">
+
+        <label class="block mb-1 text-[#AE275F]">Password</label>
+        <input id="loginPass" type="password" placeholder="Password" class="w-full mb-4 p-2 rounded border border-black text-black">
+
+        <button onclick="login()" type="button"
+          class="w-20 mx-auto block bg-[#EB1165] hover:bg-[#AE275F] text-white font-semibold py-2 rounded-lg">
+          Login
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    function login() {
+      let id = loginId.value;
+      let pass = loginPass.value;
+
+      let user = localStorage.getItem(id);
+      if (user) {
+        let data = JSON.parse(user);
+        if (data.pass === pass) {
+          localStorage.setItem("activeUser", id); // save active user
+          window.location.href = "withdraw.html";
+        } else {
+          alert("Invalid Password!");
+        }
+      } else {
+        alert("User not found!");
+      }
+    }
+  </script>
+</body>
+</html>

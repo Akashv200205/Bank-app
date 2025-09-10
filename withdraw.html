@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bank App</title>
+  <!-- Icon -->
+   <link rel="shortcut icon" href="Logo only.jpg" type="image/x-icon">
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet" />
+</head>
+
+<body class="bg-gray-100">
+
+     <!-- Navbar -->
+    <nav class="bg-white text-white px-8 py-2 flex justify-between items-center">
+      <img src="Logo.jpg" alt="" class="w-16">
+      <ul class="flex space-x-6">
+        <li><a href="#" class="text-[#EB1165]">Home</a></li>
+        <li><a href="#" class="text-[#EB1165]">About</a></li>
+        <li><a href="#" class="text-[#EB1165]">Help</a></li>
+      </ul>
+    </nav>
+
+  <!-- Hero Section -->
+  <section class="relative bg-cover bg-center h-[120px]"
+    style="background-image: url('https://images.unsplash.com/photo-1605902711622-cfb43c44367e');">
+    <div class="absolute inset-0 bg-black flex flex-col justify-center items-center text-white">
+      <h2 id="Welcome" class="text-3xl font-bold">Welcome</h2>
+      <p class="text-lg text-pink-300">Online Banking Services</p>
+    </div>
+  </section>
+
+  <!-- Deposit & Withdraw -->
+  <section class="flex justify-center space-x-8 mt-8 px-6">
+    <!-- Deposit -->
+    <div class="bg-white shadow-md rounded-xl p-6 w-80">
+      <h3 class="text-xl font-bold text-[#EB1165]">Deposit</h3>
+      <input type="number" id="depositAmt" placeholder="Enter Amount"
+        class="w-full mt-4 px-3 py-2 border rounded-lg">
+      <input type="password" id="depositPswd" placeholder="Password"
+        class="w-full mt-3 px-3 py-2 border rounded-lg">
+      <button id="depositBtn"
+        class="mt-4 w-full bg-[#EB1165] hover:bg-[#AE275F] text-white py-2 rounded-lg font-semibold">Deposit</button>
+    </div>
+
+    <!-- Withdraw -->
+    <div class="bg-white shadow-md rounded-xl p-6 w-80">
+      <h3 class="text-xl font-bold text-[#EB1165]">Withdraw</h3>
+      <input type="number" id="withdrawAmt" placeholder="Enter Amount"
+        class="w-full mt-4 px-3 py-2 border rounded-lg">
+      <input type="password" id="withdrawPswd" placeholder="Password"
+        class="w-full mt-3 px-3 py-2 border rounded-lg">
+      <button id="withdrawBtn"
+        class="mt-4 w-full bg-[#EB1165] hover:bg-[#AE275F] text-white py-2 rounded-lg font-semibold">Withdraw</button>
+    </div>
+  </section>
+
+<!-- Balance + History -->
+<section class="flex flex-col items-center mt-8">
+  <div class="bg-white shadow-md rounded-xl p-6 w-[600px]">
+    <h3 class="text-xl font-bold text-gray-600">Current Balance: 
+      <span id="balance" class="text-black font-bold">₹0</span>
+    </h3>
+  </div>
+
+  <div class="bg-white shadow-md rounded-xl p-6 w-[600px] mt-6">
+    <h3 class="text-xl font-bold text-[#EB1165] text-center">Transaction History</h3>
+    <div class="relative overflow-x-auto">
+      <table class="w-full text-sm text-left rtl:text-right text-gray-500 mt-8">
+        <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+          <tr>
+            <th scope="col" class="px-6 py-3">Name</th>
+            <th scope="col" class="px-6 py-3">Current</th>
+            <th scope="col" class="px-6 py-3">Deposit</th>
+            <th scope="col" class="px-6 py-3">Withdraw</th>
+            <th scope="col" class="px-6 py-3">Balance</th>
+          </tr>
+        </thead>
+        <tbody id="history"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+  let activeId = localStorage.getItem("activeUser");
+  let user = JSON.parse(localStorage.getItem(activeId));
+
+  if (!user) {
+    alert("No user logged in");
+    window.location.href = "login.html";
+  }
+
+  document.getElementById("Welcome").innerText = `Welcome ${user.name}`;
+  document.getElementById("balance").innerText = `₹${user.balance}`;
+
+  // Deposit
+  depositBtn.addEventListener("click", () => {
+    let amt = Number(depositAmt.value);
+    let pswd = depositPswd.value;
+
+    if (pswd === user.pass) {
+      user.balance += amt;
+      user.transaction.push({ type: "Deposit", amount: amt, balance: user.balance });
+      localStorage.setItem(user.id, JSON.stringify(user));
+      document.getElementById("balance").innerText = `₹${user.balance}`;
+      renderHistory();
+    } else {
+      alert("Invalid Password!");
+    }
+  });
+
+  // Withdraw
+  withdrawBtn.addEventListener("click", () => {
+    let amt = Number(withdrawAmt.value);
+    let pswd = withdrawPswd.value;
+
+    if (pswd === user.pass) {
+      if (amt <= user.balance) {
+        user.balance -= amt;
+        user.transaction.push({ type: "Withdraw", amount: amt, balance: user.balance });
+        localStorage.setItem(user.id, JSON.stringify(user));
+        document.getElementById("balance").innerText = `₹${user.balance}`;
+        renderHistory();
+      } else {
+        alert("Insufficient balance!");
+      }
+    } else {
+      alert("Invalid Password!");
+    }
+  });
+
+  function renderHistory() {
+    let historyTable = document.getElementById("history");
+    historyTable.innerHTML = "";
+    user.transaction.forEach(tx => {
+      let row = document.createElement("tr");
+      row.classList.add("bg-white", "border-b");
+
+      row.innerHTML = `
+        <td class="px-6 py-3">${user.name}</td>
+        <td class="px-6 py-3">₹${tx.amount}</td>
+        <td class="px-6 py-3">${tx.type === "Deposit" ? "₹" + tx.amount : "-"}</td>
+        <td class="px-6 py-3">${tx.type === "Withdraw" ? "₹" + tx.amount : "-"}</td>
+        <td class="px-6 py-3">₹${tx.balance}</td>
+      `;
+      historyTable.appendChild(row);
+    });
+  }
+
+  renderHistory();
+</script>
+
+</body>
+</html>
